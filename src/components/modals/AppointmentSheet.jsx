@@ -300,8 +300,9 @@ export function AppointmentSheet({
         ))}
 
         {/* Data + Horário + Valor */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <div className="flex flex-col gap-1.5">
+        {/* Data + Horário + Valor */}
+        <div className="grid grid-cols-[1.35fr_1fr] sm:grid-cols-3 gap-2.5 sm:gap-3">
+          <div className="flex flex-col gap-1.5 min-w-0">
             <div className="flex items-center justify-between">
               <label htmlFor="f-date" className="text-[13px] font-semibold text-on-surface">
                 Data
@@ -319,11 +320,11 @@ export function AppointmentSheet({
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full h-11 px-3 rounded-md bg-surface-low border border-outline text-on-surface tabular-nums"
+              className="w-full h-11 px-2.5 rounded-md bg-surface-low border border-outline text-on-surface text-[14px] tabular-nums"
             />
           </div>
 
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1.5 min-w-0">
             <label htmlFor="f-time" className="text-[13px] font-semibold text-on-surface">
               Horário
             </label>
@@ -332,9 +333,10 @@ export function AppointmentSheet({
               type="time"
               value={time}
               onChange={(e) => setTime(e.target.value)}
-              className="w-full h-11 px-3 rounded-md bg-surface-low border border-outline text-on-surface tabular-nums"
+              className="w-full h-11 px-2.5 rounded-md bg-surface-low border border-outline text-on-surface text-[14px] tabular-nums"
             />
           </div>
+
 
           <div className="col-span-2 sm:col-span-1 flex flex-col gap-1.5">
             <label htmlFor="f-amount" className="text-[13px] font-semibold text-on-surface">

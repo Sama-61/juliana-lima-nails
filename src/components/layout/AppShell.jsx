@@ -24,7 +24,7 @@ export function AppShell({
   const activeItem = NAV_ITEMS.find((i) => i.id === activeTab) || NAV_ITEMS[0];
 
   return (
-    <div className="min-h-screen bg-surface text-on-surface flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-surface text-on-surface flex flex-col lg:flex-row overflow-x-clip">
       {/* Desktop Floating Inset Sidebar (Liquid Glass) */}
       <div className="hidden lg:block lg:w-72 lg:shrink-0 p-4 sticky top-0 h-screen">
         <aside

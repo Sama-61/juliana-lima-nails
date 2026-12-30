@@ -15,7 +15,7 @@ export function StatusBadge({ variant = 'scheduled', label }) {
   return (
     <span
       role="status"
-      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[12px] font-medium ${cfg.classes}`}
+      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[12px] font-medium whitespace-nowrap ${cfg.classes}`}
     >
       <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
       <span>{label}</span>

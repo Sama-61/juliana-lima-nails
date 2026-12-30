@@ -194,13 +194,13 @@ export function CashflowView({
             {metrics.byMethod.map((m) => (
               <div
                 key={m.id}
-                className="rounded-md bg-surface-low px-3 py-3 flex items-center justify-between gap-2"
+                className="rounded-md bg-surface-low px-3.5 py-3 flex flex-col gap-1 min-w-0"
               >
-                <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-on-surface-variant">
+                <span className="inline-flex items-center gap-2 text-[12px] font-semibold text-on-surface-variant">
                   <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${m.barClass}`} aria-hidden="true" />
-                  {m.label}
+                  <span className="truncate">{m.label}</span>
                 </span>
-                <span className="text-[14px] font-semibold text-on-surface tabular-nums">
+                <span className="text-[15px] font-bold text-on-surface tabular-nums truncate">
                   {formatBRL(m.sum, privacyMode)}
                 </span>
               </div>
@@ -229,7 +229,7 @@ export function CashflowView({
           />
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0">
+        <div className="flex flex-wrap items-center gap-2">
           {[
             { id: 'all', label: 'Todos' },
             ...PAYMENT_METHODS,
@@ -242,7 +242,7 @@ export function CashflowView({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setMethodFilter(chip.id)}
-                className={`h-10 px-4 rounded-full text-[13px] font-semibold whitespace-nowrap transition-all ${
+                className={`h-9 px-3.5 rounded-full text-[13px] font-semibold whitespace-nowrap transition-all ${
                   active
                     ? 'bg-primary text-on-primary liquid-glass-primary'
                     : 'liquid-glass text-on-surface-variant hover:text-on-surface'
@@ -253,6 +253,7 @@ export function CashflowView({
             );
           })}
         </div>
+
       </div>
 
       {/* Grouped Ledger */}
@@ -301,50 +302,54 @@ export function CashflowView({
                           </p>
                         </div>
                       </div>
+                      <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 sm:gap-3 pt-1 sm:pt-0">
+                        <div className="flex items-center gap-2">
+                          <StatusBadge
+                            variant={isPaid ? 'paid' : isOverdue ? 'overdue' : 'pending'}
+                            label={
+                              isPaid
+                                ? getPaymentLabel(tx.paymentMethod)
+                                : isOverdue
+                                ? 'Atrasado'
+                                : 'A receber'
+                            }
+                          />
 
-                      <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-16 sm:pl-0">
-                        <StatusBadge
-                          variant={isPaid ? 'paid' : isOverdue ? 'overdue' : 'pending'}
-                          label={
-                            isPaid
-                              ? getPaymentLabel(tx.paymentMethod)
-                              : isOverdue
-                              ? 'Atrasado'
-                              : 'A receber'
-                          }
-                        />
+                          {!isPaid && (
+                            <button
+                              type="button"
+                              onClick={() => onSettleTransaction(tx)}
+                              className="px-3 py-1.5 rounded-full bg-framboesa-tint text-on-framboesa-tint text-[12px] font-semibold hover:opacity-85 transition-opacity whitespace-nowrap"
+                            >
+                              Receber
+                            </button>
+                          )}
+                        </div>
 
-                        {!isPaid && (
+                        <div className="flex items-center gap-2 ml-auto sm:ml-0">
+                          <span
+                            className={`text-[15px] font-semibold tabular-nums text-right ${
+                              isOverdue
+                                ? 'text-atrasado'
+                                : !isPaid
+                                ? 'text-pendente'
+                                : 'text-on-surface'
+                            }`}
+                          >
+                            {formatBRL(tx.amount, privacyMode)}
+                          </span>
+
                           <button
                             type="button"
-                            onClick={() => onSettleTransaction(tx)}
-                            className="px-3 py-1.5 rounded-full bg-framboesa-tint text-on-framboesa-tint text-[12px] font-semibold hover:opacity-85 transition-opacity"
+                            onClick={() => onDeleteTransaction(tx.id)}
+                            aria-label={`Excluir lançamento de ${tx.clientName}`}
+                            className="w-8 h-8 inline-flex items-center justify-center rounded-md text-on-surface-variant hover:text-atrasado hover:bg-atrasado-container transition-colors shrink-0"
                           >
-                            Receber
+                            <Trash2 className="w-4 h-4" aria-hidden="true" />
                           </button>
-                        )}
-
-                        <span
-                          className={`text-[15px] font-semibold tabular-nums min-w-[84px] text-right ${
-                            isOverdue
-                              ? 'text-atrasado'
-                              : !isPaid
-                              ? 'text-pendente'
-                              : 'text-on-surface'
-                          }`}
-                        >
-                          {formatBRL(tx.amount, privacyMode)}
-                        </span>
-
-                        <button
-                          type="button"
-                          onClick={() => onDeleteTransaction(tx.id)}
-                          aria-label={`Excluir lançamento de ${tx.clientName}`}
-                          className="w-8 h-8 inline-flex items-center justify-center rounded-md text-on-surface-variant hover:text-atrasado hover:bg-atrasado-container transition-colors"
-                        >
-                          <Trash2 className="w-4 h-4" aria-hidden="true" />
-                        </button>
+                        </div>
                       </div>
+
                     </article>
                   );
                 })}
