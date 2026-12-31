@@ -19,6 +19,10 @@ import {
   formatWeekdayShort,
   buildWhatsAppLink,
 } from '../../lib/format';
+import {
+  exportAppointmentToAppleCalendar,
+  exportListToAppleCalendar,
+} from '../../lib/calendar';
 
 export function AgendaView({
   appointments,
@@ -96,12 +100,34 @@ export function AgendaView({
           ]}
         />
 
-        <div className="rounded-full bg-surface-container hairline-card px-4 py-2 flex items-center gap-2">
-          <TrendingUp className="w-4 h-4 text-pago shrink-0" aria-hidden="true" />
-          <span className="text-[13px] font-semibold text-on-surface tabular-nums">
-            Previsão: {formatBRL(forecast, privacyMode)} · {filtered.length}{' '}
-            {filtered.length === 1 ? 'horário' : 'horários'}
-          </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="rounded-full bg-surface-container hairline-card px-4 py-2 flex items-center gap-2">
+            <TrendingUp className="w-4 h-4 text-pago shrink-0" aria-hidden="true" />
+            <span className="text-[13px] font-semibold text-on-surface tabular-nums">
+              Previsão: {formatBRL(forecast, privacyMode)} · {filtered.length}{' '}
+              {filtered.length === 1 ? 'horário' : 'horários'}
+            </span>
+          </div>
+
+          {filtered.length > 0 && (
+            <button
+              type="button"
+              onClick={() =>
+                exportListToAppleCalendar(
+                  filtered,
+                  scope === 'day' ? selectedDate : scope
+                )
+              }
+              title="Adicionar todos os horários visíveis ao Calendário do iPhone"
+              className="h-9 px-3.5 rounded-full liquid-glass text-on-surface text-[12px] font-semibold inline-flex items-center gap-1.5 hover:opacity-90 active:scale-[0.98] transition-all"
+            >
+              <CalendarPlus
+                className="w-4 h-4 text-primary dark:text-on-framboesa-tint"
+                aria-hidden="true"
+              />
+              <span>Calendário</span>
+            </button>
+          )}
         </div>
       </section>
 
@@ -167,9 +193,9 @@ export function AgendaView({
         <section aria-label="Lista de agendamentos" className="flex flex-col gap-3.5">
           {filtered.map((apt) => {
             const hasConflict = conflictIds.has(apt.id);
-            const waMsg = `Olá ${apt.clientName}! Passando para confirmar seu horário com Juliana Lima dia ${formatDateShort(
+            const waMsg = `Olá ${apt.clientName}! Passando para confirmar seu horário com Juliana Lima no dia ${formatDateShort(
               apt.date
-            )} às ${apt.time} (${(apt.services || []).join(', ')}). Tudo certo?`;
+            )} às ${apt.time}. Tudo certo?`;
 
             return (
               <article
@@ -178,7 +204,7 @@ export function AgendaView({
               >
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2.5 flex-wrap">
                       <div className="shrink-0 rounded-md bg-surface-low px-3 py-1.5 flex items-baseline gap-2">
                         <span className="text-[16px] font-bold tabular-nums text-on-surface leading-none">
                           {apt.time}
@@ -189,6 +215,7 @@ export function AgendaView({
                             : formatDateShort(apt.date).slice(0, 5)}
                         </span>
                       </div>
+
                       <StatusBadge
                         variant={apt.status === 'confirmed' ? 'confirmed' : 'scheduled'}
                         label={apt.status === 'confirmed' ? 'Confirmado' : 'Agendado'}
@@ -219,7 +246,6 @@ export function AgendaView({
                   </div>
                 </div>
 
-
                 <footer className="pt-3 border-t border-outline flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <button
@@ -241,6 +267,16 @@ export function AgendaView({
                       <WhatsAppIcon className="w-3.5 h-3.5" />
                       <span className="hidden sm:inline">WhatsApp</span>
                     </a>
+
+                    <button
+                      type="button"
+                      onClick={() => exportAppointmentToAppleCalendar(apt)}
+                      aria-label={`Adicionar horário de ${apt.clientName} ao Calendário`}
+                      title="Adicionar ao Calendário do iPhone"
+                      className="w-9 h-9 inline-flex items-center justify-center rounded-md bg-framboesa-tint text-on-framboesa-tint hover:opacity-90 transition-opacity"
+                    >
+                      <CalendarPlus className="w-4 h-4" aria-hidden="true" />
+                    </button>
 
                     <button
                       type="button"

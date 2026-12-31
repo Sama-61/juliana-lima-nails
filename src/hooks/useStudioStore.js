@@ -170,7 +170,7 @@ export function useStudioStore(user) {
       const exists = appointments.some((a) => a.id === apt.id);
       const next = exists
         ? appointments.map((a) => (a.id === apt.id ? apt : a))
-        : [{ ...apt, id: `apt-${Date.now()}` }, ...appointments];
+        : [{ ...apt, id: apt.id || `apt-${Date.now()}` }, ...appointments];
       commit(
         { appointments: next },
         exists ? 'Agendamento atualizado' : 'Novo agendamento',

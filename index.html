@@ -12,7 +12,7 @@
     <!-- Suporte nativo PWA para iOS (Safari -> Adicionar à Tela de Início) -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Juliana Lima" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
@@ -24,6 +24,13 @@
       rel="stylesheet"
     />
     <title>Juliana Lima — Nail Designer</title>
+        <script>
+      try {
+        if (localStorage.getItem('juliana-lima-theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body class="bg-surface text-on-surface antialiased selection:bg-framboesa-tint selection:text-on-framboesa-tint">
     <div id="root"></div>

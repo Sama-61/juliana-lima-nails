@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Minus, Plus, Info } from 'lucide-react';
+import { Minus, Plus, Info, CalendarPlus } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import {
@@ -9,6 +9,7 @@ import {
   formatServiceChipPrice,
   formatBRL,
 } from '../../lib/format';
+import { exportAppointmentToAppleCalendar } from '../../lib/calendar';
 
 export function AppointmentSheet({
   open,
@@ -25,11 +26,11 @@ export function AppointmentSheet({
   const [phone, setPhone] = useState('');
   const [date, setDate] = useState(initialDate || today);
   const [time, setTime] = useState('10:00');
-  // Map of service.id -> quantity (1 for fixed/custom, N for per_nail)
   const [selectedMap, setSelectedMap] = useState({});
   const [amount, setAmount] = useState('');
   const [duration, setDuration] = useState(60);
   const [notes, setNotes] = useState('');
+  const [addToCalendar, setAddToCalendar] = useState(false);
   const [paymentStatus, setPaymentStatus] = useState('paid');
   const [paymentMethod, setPaymentMethod] = useState('pix');
   const [paidDate, setPaidDate] = useState(today);
@@ -39,6 +40,8 @@ export function AppointmentSheet({
   useEffect(() => {
     if (!open) return;
     setError('');
+    setAddToCalendar(false);
+
     if (editingItem) {
       setClientName(editingItem.clientName || '');
       setPhone(editingItem.phone || '');
@@ -145,8 +148,8 @@ export function AppointmentSheet({
     const finalServices = servicesLabels.length > 0 ? servicesLabels : ['Atendimento avulso'];
 
     if (mode === 'appointment') {
-      onSaveAppointment({
-        id: editingItem?.id,
+      const appointmentData = {
+        id: editingItem?.id || `apt-${Date.now()}`,
         clientName: clientName.trim(),
         phone: phone.trim(),
         date,
@@ -156,7 +159,11 @@ export function AppointmentSheet({
         amount: numericAmount,
         status: editingItem?.status || 'scheduled',
         notes: notes.trim(),
-      });
+      };
+      onSaveAppointment(appointmentData);
+      if (addToCalendar) {
+        exportAppointmentToAppleCalendar(appointmentData);
+      }
     } else {
       onSaveTransaction({
         clientName: clientName.trim(),
@@ -300,7 +307,6 @@ export function AppointmentSheet({
         ))}
 
         {/* Data + Horário + Valor */}
-        {/* Data + Horário + Valor */}
         <div className="grid grid-cols-[1.35fr_1fr] sm:grid-cols-3 gap-2.5 sm:gap-3">
           <div className="flex flex-col gap-1.5 min-w-0">
             <div className="flex items-center justify-between">
@@ -337,7 +343,6 @@ export function AppointmentSheet({
             />
           </div>
 
-
           <div className="col-span-2 sm:col-span-1 flex flex-col gap-1.5">
             <label htmlFor="f-amount" className="text-[13px] font-semibold text-on-surface">
               {hasCustomQuote ? 'Valor combinado (R$)' : 'Valor total (R$)'}
@@ -357,19 +362,37 @@ export function AppointmentSheet({
         </div>
 
         {mode === 'appointment' ? (
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="f-notes" className="text-[13px] font-semibold text-on-surface-variant">
-              Observação (opcional)
+          <>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="f-notes" className="text-[13px] font-semibold text-on-surface-variant">
+                Observação (opcional)
+              </label>
+              <input
+                id="f-notes"
+                type="text"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Ex.: Prefere esmalte renda ou francesinha"
+                className="w-full h-11 px-3 rounded-md bg-surface-low border border-outline text-on-surface placeholder:text-on-surface-variant"
+              />
+            </div>
+
+            <label className="flex items-center gap-3 rounded-md bg-surface-low border border-outline px-3.5 py-2.5 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={addToCalendar}
+                onChange={(e) => setAddToCalendar(e.target.checked)}
+                className="w-4 h-4 rounded accent-primary"
+              />
+              <CalendarPlus
+                className="w-4 h-4 text-primary dark:text-on-framboesa-tint shrink-0"
+                aria-hidden="true"
+              />
+              <span className="text-[13px] font-semibold text-on-surface">
+                Adicionar ao Calendário do iPhone ao salvar
+              </span>
             </label>
-            <input
-              id="f-notes"
-              type="text"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Ex.: Prefere esmalte renda ou francesinha"
-              className="w-full h-11 px-3 rounded-md bg-surface-low border border-outline text-on-surface placeholder:text-on-surface-variant"
-            />
-          </div>
+          </>
         ) : (
           <div className="space-y-3 pt-2 border-t border-outline">
             <SegmentedControl

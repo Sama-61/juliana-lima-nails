@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useTheme } from './hooks/useTheme';
 import { auth, isFirebaseConfigured, onAuthStateChanged, signOut } from './lib/firebase';
 import { useStudioStore } from './hooks/useStudioStore';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
@@ -18,6 +19,8 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('cashflow');
   const [privacyMode, setPrivacyMode] = useState(false);
   const [locked, setLocked] = useState(false);
+  const { isDark, toggleTheme } = useTheme();
+
 
   const [entrySheet, setEntrySheet] = useState({
     open: false,
@@ -69,11 +72,12 @@ export default function App() {
     () => ({
       n: openPrimaryAction,
       p: () => setPrivacyMode((v) => !v),
+      t: toggleTheme,
       l: () => {
         if (store.settings.pinHash) setLocked(true);
       },
     }),
-    [openPrimaryAction, store.settings.pinHash]
+    [openPrimaryAction, toggleTheme, store.settings.pinHash]
   );
 
   useKeyboardShortcuts(shortcuts, !user || locked || entrySheet.open || paymentSheet.open);
@@ -114,6 +118,8 @@ export default function App() {
         onTabChange={setActiveTab}
         privacyMode={privacyMode}
         onTogglePrivacy={() => setPrivacyMode((v) => !v)}
+        isDark={isDark}
+        onToggleTheme={toggleTheme}
         hasPin={Boolean(store.settings.pinHash)}
         onLockNow={() => setLocked(true)}
         onPrimaryAction={openPrimaryAction}

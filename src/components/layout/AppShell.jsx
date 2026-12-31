@@ -1,5 +1,16 @@
 import React from 'react';
-import { CalendarDays, Wallet, Banknote, SlidersHorizontal, Eye, EyeOff, Lock, Plus } from 'lucide-react';
+import {
+  CalendarDays,
+  Wallet,
+  Banknote,
+  SlidersHorizontal,
+  Eye,
+  EyeOff,
+  Lock,
+  Plus,
+  Sun,
+  Moon,
+} from 'lucide-react';
 import { BrandLogo } from '../ui/BrandLogo';
 
 const NAV_ITEMS = [
@@ -14,6 +25,8 @@ export function AppShell({
   onTabChange,
   privacyMode,
   onTogglePrivacy,
+  isDark,
+  onToggleTheme,
   hasPin,
   onLockNow,
   onPrimaryAction,
@@ -97,6 +110,12 @@ export function AppShell({
               </span>
               <span>
                 <kbd className="px-1.5 py-0.5 rounded bg-surface-container/70 border border-outline text-on-surface font-mono text-[11px]">
+                  T
+                </kbd>{' '}
+                Tema
+              </span>
+              <span>
+                <kbd className="px-1.5 py-0.5 rounded bg-surface-container/70 border border-outline text-on-surface font-mono text-[11px]">
                   L
                 </kbd>{' '}
                 PIN
@@ -117,6 +136,17 @@ export function AppShell({
 
             <div className="flex items-center gap-2 shrink-0">
               <div className="liquid-glass rounded-full p-1 flex items-center gap-0.5">
+                <button
+                  type="button"
+                  onClick={onToggleTheme}
+                  aria-label={isDark ? 'Ativar modo claro' : 'Ativar modo escuro'}
+                  aria-pressed={isDark}
+                  title={isDark ? 'Modo claro (T)' : 'Modo escuro (T)'}
+                  className="w-9 h-9 inline-flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container/60 transition-colors"
+                >
+                  {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                </button>
+
                 <button
                   type="button"
                   onClick={onTogglePrivacy}
