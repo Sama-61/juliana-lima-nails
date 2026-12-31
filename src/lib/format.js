@@ -260,3 +260,34 @@ export function exportTransactionsCSV(records) {
   a.click();
   URL.revokeObjectURL(url);
 }
+
+export function timeToMinutes(timeStr) {
+  const [h, m] = String(timeStr || '00:00').split(':').map(Number);
+  return (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
+}
+
+export function minutesToTime(totalMinutes) {
+  const normalized = ((totalMinutes % 1440) + 1440) % 1440;
+  const h = String(Math.floor(normalized / 60)).padStart(2, '0');
+  const m = String(normalized % 60).padStart(2, '0');
+  return `${h}:${m}`;
+}
+
+export function getAppointmentInterval(apt) {
+  const start = timeToMinutes(apt.time);
+  const duration = Math.max(5, Number(apt.duration) || 60);
+  const end = start + duration;
+  return {
+    start,
+    end,
+    endTime: minutesToTime(end),
+  };
+}
+
+export function hasTimeConflict(a, b) {
+  if (!a?.date || !b?.date || a.date !== b.date) return false;
+  if (!a?.time || !b?.time) return false;
+  const intA = getAppointmentInterval(a);
+  const intB = getAppointmentInterval(b);
+  return intA.start < intB.end && intB.start < intA.end;
+}

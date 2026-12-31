@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Minus, Plus, Info, CalendarPlus } from 'lucide-react';
+import { Minus, Plus, Info, CalendarPlus, AlertTriangle } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import {
@@ -8,6 +8,8 @@ import {
   addDaysISO,
   formatServiceChipPrice,
   formatBRL,
+  getAppointmentInterval,
+  hasTimeConflict,
 } from '../../lib/format';
 import { exportAppointmentToAppleCalendar } from '../../lib/calendar';
 
@@ -17,6 +19,7 @@ export function AppointmentSheet({
   initialDate,
   editingItem,
   servicesCatalog,
+  existingAppointments = [],
   onClose,
   onSaveAppointment,
   onSaveTransaction,
@@ -125,6 +128,14 @@ export function AppointmentSheet({
   const hasCustomQuote = selectedList.some((s) => s.pricingType === 'custom');
   const activeNotes = selectedList.filter((s) => s.note && s.pricingType !== 'custom');
   const perNailSelected = selectedList.filter((s) => s.pricingType === 'per_nail');
+
+  const conflictingAppointments = useMemo(() => {
+    if (mode !== 'appointment' || !date || !time) return [];
+    const candidate = { date, time, duration };
+    return existingAppointments.filter(
+      (apt) => apt.id !== editingItem?.id && hasTimeConflict(candidate, apt)
+    );
+  }, [mode, date, time, duration, existingAppointments, editingItem]);
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -451,6 +462,22 @@ export function AppointmentSheet({
                 />
               </div>
             )}
+          </div>
+        )}
+
+        {conflictingAppointments.length > 0 && (
+          <div
+            role="status"
+            className="rounded-md bg-atrasado-container px-3 py-2.5 flex items-start gap-2 text-[12px] font-medium text-atrasado"
+          >
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+            <span>
+              <strong>Conflito de horário:</strong> sobrepõe{' '}
+              {conflictingAppointments
+                .map((c) => `${c.clientName} (${c.time}–${getAppointmentInterval(c).endTime})`)
+                .join(', ')}
+              . Se for encaixe, você ainda pode salvar normalmente.
+            </span>
           </div>
         )}
 

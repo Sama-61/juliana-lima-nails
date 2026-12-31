@@ -18,6 +18,8 @@ import {
   formatDateShort,
   formatWeekdayShort,
   buildWhatsAppLink,
+  getAppointmentInterval,
+  hasTimeConflict,
 } from '../../lib/format';
 import {
   exportAppointmentToAppleCalendar,
@@ -61,25 +63,18 @@ export function AgendaView({
       .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
   }, [appointments, scope, selectedDate, today]);
 
-  const conflictIds = useMemo(() => {
-    const set = new Set();
-    const byDate = {};
-    filtered.forEach((a) => {
-      byDate[a.date] = byDate[a.date] || [];
-      byDate[a.date].push(a);
-    });
-    Object.values(byDate).forEach((list) => {
-      for (let i = 0; i < list.length; i++) {
-        for (let j = i + 1; j < list.length; j++) {
-          if (list[i].time === list[j].time) {
-            set.add(list[i].id);
-            set.add(list[j].id);
-          }
-        }
+  const conflictMap = useMemo(() => {
+    const map = {};
+    filtered.forEach((apt) => {
+      const others = appointments.filter(
+        (other) => other.id !== apt.id && hasTimeConflict(apt, other)
+      );
+      if (others.length > 0) {
+        map[apt.id] = others;
       }
     });
-    return set;
-  }, [filtered]);
+    return map;
+  }, [filtered, appointments]);
 
   const forecast = useMemo(
     () => filtered.reduce((acc, a) => acc + (Number(a.amount) || 0), 0),
@@ -192,7 +187,9 @@ export function AgendaView({
       ) : (
         <section aria-label="Lista de agendamentos" className="flex flex-col gap-3.5">
           {filtered.map((apt) => {
-            const hasConflict = conflictIds.has(apt.id);
+            const conflicts = conflictMap[apt.id] || [];
+            const hasConflict = conflicts.length > 0;
+            const interval = getAppointmentInterval(apt);
             const waMsg = `Olá ${apt.clientName}! Passando para confirmar seu horário com Juliana Lima no dia ${formatDateShort(
               apt.date
             )} às ${apt.time}. Tudo certo?`;
@@ -200,14 +197,16 @@ export function AgendaView({
             return (
               <article
                 key={apt.id}
-                className="rounded-lg bg-surface-container hairline-card p-4 lg:p-5 shadow-sm flex flex-col gap-4"
+                className={`rounded-lg bg-surface-container p-4 lg:p-5 shadow-sm flex flex-col gap-4 ${
+                  hasConflict ? 'border border-atrasado' : 'hairline-card'
+                }`}
               >
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5 flex-wrap">
                       <div className="shrink-0 rounded-md bg-surface-low px-3 py-1.5 flex items-baseline gap-2">
                         <span className="text-[16px] font-bold tabular-nums text-on-surface leading-none">
-                          {apt.time}
+                          {apt.time} – {interval.endTime}
                         </span>
                         <span className="text-[12px] font-medium text-on-surface-variant tabular-nums">
                           {scope === 'day'
@@ -238,10 +237,15 @@ export function AgendaView({
                       <p className="text-[12px] text-on-surface-variant mt-1 italic">{apt.notes}</p>
                     )}
                     {hasConflict && (
-                      <p className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-atrasado bg-atrasado-container px-2.5 py-1 rounded-md mt-2">
-                        <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        Conflito de horário detectado neste dia
-                      </p>
+                      <div className="inline-flex items-start gap-1.5 text-[12px] font-semibold text-atrasado bg-atrasado-container px-2.5 py-1.5 rounded-md mt-2">
+                        <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+                        <span>
+                          Conflito com{' '}
+                          {conflicts
+                            .map((c) => `${c.clientName} (${c.time}–${getAppointmentInterval(c).endTime})`)
+                            .join(', ')}
+                        </span>
+                      </div>
                     )}
                   </div>
                 </div>

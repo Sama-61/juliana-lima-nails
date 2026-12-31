@@ -4,10 +4,8 @@ import { BrandLogo } from '../ui/BrandLogo';
 import {
   auth,
   isFirebaseConfigured,
-  GoogleAuthProvider,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
-  signInWithPopup,
 } from '../../lib/firebase';
 import { verifyPin } from '../../lib/security';
 
@@ -38,24 +36,10 @@ export function AuthGate({ onLocalDemo }) {
           ? 'E-mail ou senha incorretos. Verifique os dados e tente novamente.'
           : err.code === 'auth/weak-password'
           ? 'Use uma senha com pelo menos 6 caracteres.'
+          : err.code === 'auth/email-already-in-use'
+          ? 'Este e-mail já possui uma conta. Toque em "Fazer login".'
           : `Não foi possível entrar (${err.code || 'erro de rede'}).`
       );
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handleGoogle() {
-    setError('');
-    if (!isFirebaseConfigured || !auth) {
-      setError('Configure suas chaves do Firebase em .env para usar login com Google.');
-      return;
-    }
-    setBusy(true);
-    try {
-      await signInWithPopup(auth, new GoogleAuthProvider());
-    } catch (err) {
-      setError(`Falha no login com Google (${err.code || 'cancelado'}).`);
     } finally {
       setBusy(false);
     }
@@ -127,24 +111,15 @@ export function AuthGate({ onLocalDemo }) {
         </form>
 
         <div className="flex flex-col gap-2.5">
-          {isFirebaseConfigured && (
+          {!isFirebaseConfigured && (
             <button
               type="button"
-              onClick={handleGoogle}
-              disabled={busy}
-              className="w-full min-h-[44px] rounded-full bg-surface-low border border-outline text-on-surface font-semibold text-[14px] hover:bg-surface-high transition-colors"
+              onClick={onLocalDemo}
+              className="w-full min-h-[44px] rounded-full bg-surface-container border border-outline text-on-surface font-semibold text-[14px] hover:bg-surface-low transition-colors"
             >
-              Continuar com Google
+              Abrir aplicativo em modo local
             </button>
           )}
-
-          <button
-            type="button"
-            onClick={onLocalDemo}
-            className="w-full min-h-[44px] rounded-full bg-surface-container border border-outline text-on-surface font-semibold text-[14px] hover:bg-surface-low transition-colors"
-          >
-            {isFirebaseConfigured ? 'Explorar em modo local' : 'Abrir aplicativo em modo local'}
-          </button>
 
           <button
             type="button"
