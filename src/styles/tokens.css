@@ -205,3 +205,63 @@
 .pt-safe {
   padding-top: max(0.75rem, env(safe-area-inset-top));
 }
+/* Escala mais compacta para celular (< 640px) sem alterar tablet/desktop */
+@media (max-width: 639px) {
+  html {
+    font-size: 14px;
+  }
+
+  body {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  .text-\[34px\],
+  .text-\[32px\] {
+    font-size: 24px;
+  }
+
+  .text-\[30px\] {
+    font-size: 23px;
+  }
+
+  .text-\[28px\] {
+    font-size: 22px;
+  }
+
+  .text-\[24px\] {
+    font-size: 19px;
+  }
+
+  .text-\[20px\] {
+    font-size: 16px;
+  }
+
+  .text-\[17px\] {
+    font-size: 14.5px;
+  }
+
+  .text-\[16px\] {
+    font-size: 14px;
+  }
+
+  .text-\[15px\] {
+    font-size: 13.5px;
+  }
+
+  .text-\[14px\] {
+    font-size: 12.5px;
+  }
+
+  .text-\[13px\] {
+    font-size: 11.5px;
+  }
+
+  .text-\[12px\] {
+    font-size: 11px;
+  }
+
+  .text-\[11px\] {
+    font-size: 10px;
+  }
+}
